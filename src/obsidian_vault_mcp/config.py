@@ -43,6 +43,9 @@ VAULT_OAUTH_CLIENT_SECRET = os.environ.get("VAULT_OAUTH_CLIENT_SECRET", "")
 # The password is required on every authorization, so there is no ambient session
 # cookie for a cross-site request to ride on.
 VAULT_OAUTH_USERNAME = os.environ.get("VAULT_OAUTH_USERNAME", "obsidian")
+# What the sign-in page says it opens. Only for servers that reuse this sign-in for
+# something other than a vault; empty keeps the vault wording.
+VAULT_OAUTH_SERVICE_NAME = os.environ.get("VAULT_OAUTH_SERVICE_NAME", "").strip()
 VAULT_OAUTH_PASSWORD = os.environ.get("VAULT_OAUTH_PASSWORD", "")
 
 # Allowed redirect URIs for the operator-configured client (VAULT_OAUTH_CLIENT_ID),

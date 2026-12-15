@@ -284,9 +284,15 @@ def _login_form(params: dict, error: str = "", status: int | None = None, header
     err_html = f'<p class="err">{html.escape(error)}</p>' if error else ""
     if status is None:
         status = 401 if error else 200
+    title, heading = "Authorize Obsidian Vault access", "🔒 Authorize access to your vault"
+    note = "A client is requesting access to your Obsidian vault."
+    if config.VAULT_OAUTH_SERVICE_NAME:
+        name = html.escape(config.VAULT_OAUTH_SERVICE_NAME)
+        title = heading = f"Sign in to {name}"
+        note = f"An app is asking to use {name}. Signing in allows it."
     page = f"""<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Authorize Obsidian Vault access</title>
+<title>{title}</title>
 <style>
  body{{font-family:-apple-system,system-ui,sans-serif;background:#1e1e2e;color:#cdd6f4;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}}
  form{{background:#313244;padding:2rem;border-radius:12px;width:300px;box-shadow:0 8px 24px rgba(0,0,0,.4)}}
@@ -299,7 +305,7 @@ def _login_form(params: dict, error: str = "", status: int | None = None, header
 </style></head>
 <body>
  <form method="post" action="/oauth/authorize">
-  <h1>🔒 Authorize access to your vault</h1>
+  <h1>{heading}</h1>
   {hidden}
   <label for="u">Username</label>
   <input id="u" type="text" name="username" autocomplete="username" autofocus>
@@ -307,7 +313,7 @@ def _login_form(params: dict, error: str = "", status: int | None = None, header
   <input id="p" type="password" name="password" autocomplete="current-password">
   {err_html}
   <button type="submit">Authorize</button>
-  <p class="sub">A client is requesting access to your Obsidian vault.</p>
+  <p class="sub">{note}</p>
  </form>
 </body></html>"""
     return HTMLResponse(page, status_code=status, headers=headers)
