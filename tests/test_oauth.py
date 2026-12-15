@@ -104,6 +104,18 @@ def test_authorize_shows_login_form_when_password_set(client, monkeypatch):
     assert "code=" not in (r.headers.get("location") or "")
 
 
+def test_the_login_page_names_the_service(client, monkeypatch):
+    monkeypatch.setattr(config, "VAULT_OAUTH_PASSWORD", "hunter2")
+    client_id, redirect = _register(client)
+    _, challenge = _pkce()
+    params = _authz_params(client_id, redirect, challenge)
+    assert "Obsidian vault" in client.get("/oauth/authorize", params=params).text
+    monkeypatch.setattr(config, "VAULT_OAUTH_SERVICE_NAME", "Notes <b>&")
+    page = client.get("/oauth/authorize", params=params).text
+    assert "<h1>Sign in to Notes &lt;b&gt;&amp;</h1>" in page
+    assert "vault" not in page.replace(client_id, "").lower()
+
+
 def test_authorize_rejects_wrong_password(client, monkeypatch):
     monkeypatch.setattr(config, "VAULT_OAUTH_PASSWORD", "hunter2")
     client_id, redirect = _register(client)
